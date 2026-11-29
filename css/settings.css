@@ -3,6 +3,12 @@
     gap: 10px;
 }
 
+.settings-tabs { display: flex; gap: .5rem; margin: 1rem 0; flex-wrap: wrap; }
+.settings-tab.is-active { background: var(--color-primary, #4f46e5); color: #fff; }
+.settings-panel { max-width: 52rem; }
+.settings-textarea-label { display: grid; gap: .4rem; margin: 1rem 0; font-weight: 600; }
+.settings-textarea { width: 100%; box-sizing: border-box; min-height: 8rem; resize: vertical; padding: .75rem; font: inherit; line-height: 1.5; }
+
 .button-section{
     gap: 15px;
     margin-top: 20px;

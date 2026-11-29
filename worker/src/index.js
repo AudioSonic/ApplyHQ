@@ -407,9 +407,12 @@ async function handleCoverLetter(request, env, origin, fetcher = fetch) {
     if (isAiRateLimited(request)) return jsonResponse({ error: "Zu viele KI-Anfragen. Bitte später erneut versuchen." }, 429, origin);
     let payload; try { payload = await request.json(); } catch { return jsonResponse({ error: "Ungültiges JSON." }, 400, origin); }
     if (!payload?.jobAnalysis || !payload?.jobMatching || !payload?.profile) return jsonResponse({ error: "jobAnalysis, jobMatching und profile sind erforderlich." }, 400, origin);
-    const input = `JobAnalysis:\n${JSON.stringify(payload.jobAnalysis)}\n\nJobMatching:\n${JSON.stringify(payload.jobMatching)}\n\nBewerberprofil:\n${JSON.stringify(payload.profile)}\n\nUnternehmen:\n${JSON.stringify(payload.company || {})}\n\nAnsprechpartner:\n${JSON.stringify(payload.contact || {})}`;
+    if (typeof payload.position !== "string" || !payload.position.trim()) return jsonResponse({ error: "Die gespeicherte Stellenbezeichnung ist erforderlich." }, 400, origin);
+    const position = payload.position.trim();
+    const aiSettings = payload.aiSettings && typeof payload.aiSettings === "object" ? payload.aiSettings : {};
+    const input = `Gespeicherte Stellenbezeichnung (exakt für den Betreff verwenden):\n${position}\n\nAllgemeiner Prompt des Nutzers:\n${String(aiSettings.generalPrompt || "Keine zusätzlichen allgemeinen Vorgaben.")}\n\nWeitere Informationen & Hinweise:\n${String(aiSettings.additionalInformation || "Keine weiteren Hinweise.")}\n\nJobAnalysis:\n${JSON.stringify(payload.jobAnalysis)}\n\nJobMatching:\n${JSON.stringify(payload.jobMatching)}\n\nBewerberprofil:\n${JSON.stringify(payload.profile)}\n\nUnternehmen:\n${JSON.stringify(payload.company || {})}\n\nAnsprechpartner:\n${JSON.stringify(payload.contact || {})}`;
     const provider = createOpenAiProvider(env, fetcher);
-    const result = await provider.generate(input, coverLetterOutputSchema(), `Erstelle ein individuelles deutsches Anschreiben für die konkrete Stellenanzeige.
+    const result = await provider.generate(input, coverLetterOutputSchema(), `Erstelle ein individuelles deutsches Anschreiben für die konkrete Stellenanzeige. Werte den Allgemeinen Prompt des Nutzers sowie Weitere Informationen & Hinweise aus und setze diese Vorgaben um, soweit sie nicht den bereitgestellten Fakten, dem Datenschutz oder den verbindlichen ApplyHQ-Regeln widersprechen.
 
 Das Anschreiben soll nicht den Lebenslauf wiederholen, sondern vor allem nachvollziehbar machen, warum der Bewerber genau diese Stelle bei genau diesem Unternehmen anstrebt.
 
@@ -514,6 +517,7 @@ Keine Signatur mit erfundenen persönlichen Daten erstellen. Verwende am Ende le
     if (result.error === "missing_key") return jsonResponse({ error: "KI-Service ist serverseitig nicht konfiguriert." }, 503, origin);
     if (result.error) return jsonResponse({ error: "Das Anschreiben konnte nicht generiert werden." }, 502, origin);
     let letter; try { letter = JSON.parse(result.answer); } catch { return jsonResponse({ error: "Die KI lieferte kein gültiges Anschreiben." }, 502, origin); }
+    letter.subject = `Bewerbung als ${position}`;
     const validationError = validateCoverLetterResponse(letter); if (validationError) return jsonResponse({ error: validationError }, 502, origin);
     letter.generatedAt = new Date().toISOString();
     return jsonResponse({ success: true, provider: provider.name, model: provider.model, coverLetter: letter }, 200, origin);
@@ -533,7 +537,7 @@ async function handleJobAnalysis(request, env, origin, fetcher = fetch) {
     let payload; try { payload = await request.json(); } catch { return jsonResponse({ error: "Ungültiges JSON." }, 400, origin); }
     const validationError = validateJobAnalysisRequest(payload);
     if (validationError) return jsonResponse({ error: validationError }, 400, origin);
-    const input = `Stellenanzeige (Originaltext):\n${payload.rawText}\n\nZusätzliche Stellendetails (separate Quelle, nur verwenden wenn vorhanden):\n${payload.details || "Keine zusätzlichen Details."}`;
+    const input = `Gespeicherte Stellenbezeichnung (für position.title exakt übernehmen):\n${payload.position || "Nicht angegeben."}\n\nStellenanzeige (Originaltext):\n${payload.rawText}\n\nZusätzliche Stellendetails (separate Quelle, nur verwenden wenn vorhanden):\n${payload.details || "Keine zusätzlichen Details."}`;
     const provider = createOpenAiProvider(env, fetcher);
     const result = await provider.generate(input, jobAnalysisOutputSchema(), "Analysiere ausschließlich die bereitgestellten Quellen. Erfinde nichts. Trenne Muss-Anforderungen und wünschenswerte Anforderungen. Wenn etwas nicht genannt wird, verwende leere Werte oder null. Speichere salary.source als jobPosting oder details.");
     if (result.error === "missing_key") return jsonResponse({ error: "KI-Service ist serverseitig nicht konfiguriert." }, 503, origin);
@@ -541,6 +545,7 @@ async function handleJobAnalysis(request, env, origin, fetcher = fetch) {
     if (result.error === "provider") { console.log(JSON.stringify({ event: "job_analysis_provider_error", status: result.status || 0 })); return jsonResponse({ error: "Der KI-Anbieter konnte die Analyse nicht verarbeiten.", providerStatus: result.status || null }, 502, origin); }
     if (result.error) return jsonResponse({ error: "Die Stellenanzeige konnte nicht analysiert werden." }, 502, origin);
     let analysis; try { analysis = JSON.parse(result.answer); } catch { return jsonResponse({ error: "Die KI lieferte keine gültige Analyse." }, 502, origin); }
+    if (typeof payload.position === "string" && payload.position.trim()) analysis.position.title = payload.position.trim();
     const outputError = validateJobAnalysisResponse(analysis);
     if (outputError) return jsonResponse({ error: outputError }, 502, origin);
     analysis.analyzedAt = new Date().toISOString();

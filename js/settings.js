@@ -1,70 +1,29 @@
-function loadSettings(){
-    const main = document.querySelector("main");
-    const settings = renderSettings();
-    
-    main.replaceChildren();
+const AI_SETTINGS_STORAGE_KEY = "applyhq-ai-settings";
+const DEFAULT_AI_SETTINGS = { generalPrompt: "", additionalInformation: "" };
 
-    main.append(settings);
-
-    return main;
+function getAiSettings() {
+    try { return { ...DEFAULT_AI_SETTINGS, ...JSON.parse(localStorage.getItem(AI_SETTINGS_STORAGE_KEY) || "{}") }; }
+    catch { return { ...DEFAULT_AI_SETTINGS }; }
 }
+function saveAiSettings(settings) { localStorage.setItem(AI_SETTINGS_STORAGE_KEY, JSON.stringify({ generalPrompt: String(settings.generalPrompt || ""), additionalInformation: String(settings.additionalInformation || "") })); }
+function loadSettings() { const main = document.querySelector("main"); main.replaceChildren(renderSettings()); return main; }
 
-function renderSettings(){
-    const settingSection = document.createElement("section");
-    const headerText = document.createElement("h1");
-    const hr = document.createElement("hr");
-    const description = document.createElement("p");
-    const subTitle = document.createElement("h2");
-    const buttonSection = document.createElement("div");
-    const importButton = document.createElement("button");
-    const exportButton = document.createElement("button");
-    const importIcon = document.createElement("img");
-    const exportIcon = document.createElement("img");
-    const importText = document.createElement("span");
-    const exportText = document.createElement("span");
-    const aiButton = document.createElement("button");
-    const aiResult = document.createElement("p");
-
-    headerText.textContent="Einstellungen";
-    importText.textContent = "Daten importieren";
-    exportText.textContent = "Daten exportieren";
-    aiButton.textContent = "KI-Verbindung testen";
-    aiButton.className = "button settings-button";
-    aiButton.type = "button";
-    aiResult.className = "settings-ai-result";
-    aiResult.hidden = true;
-    aiButton.addEventListener("click", async () => {
-        aiButton.disabled = true;
-        aiResult.hidden = false;
-        aiResult.textContent = "Verbindung wird getestet …";
-        try {
-            const result = await testAiConnection("Antworte mit einem kurzen Satz auf Deutsch.");
-            aiResult.textContent = `Verbunden (${result.model}): ${result.output}`;
-        } catch (error) {
-            aiResult.textContent = `Fehler: ${error.message}`;
-        } finally { aiButton.disabled = false; }
-    });
-    subTitle.textContent = "Dokumentenverwaltung";
-    description.textContent = "Importiere oder exportiere deine Bewerbungsdaten.";
-    importIcon.src = "assets/icons/icon_download.svg";
-    exportIcon.src = "assets/icons/icon_upload.svg";
-
-    buttonSection.classList.add("vertical-orientation");
-    buttonSection.classList.add("button-section");
-    importButton.classList.add("button");
-    importButton.classList.add("settings-button");
-    exportButton.classList.add("button");
-    exportButton.classList.add("settings-button");
-    hr.style.margin = "5px";
-
-    importButton.addEventListener("click", importJSON);
-    exportButton.addEventListener("click", exportJSON);
-
-    importButton.append(importText, importIcon);
-    exportButton.append(exportText, exportIcon);
-
-    buttonSection.append(importButton, exportButton, aiButton, aiResult);
-    settingSection.append(headerText, hr, subTitle, description, buttonSection);
-
-    return settingSection;
+function renderSettings() {
+    const section = document.createElement("section");
+    const heading = document.createElement("h1"); heading.textContent = "Einstellungen";
+    const tabs = document.createElement("nav"); tabs.className = "settings-tabs";
+    const documentsTab = createSettingsTab("Dokumentenverwaltung"); const aiTab = createSettingsTab("KI Einstellungen");
+    const panel = document.createElement("div"); panel.className = "settings-panel";
+    const activate = (active, renderer) => { documentsTab.classList.toggle("is-active", active === documentsTab); aiTab.classList.toggle("is-active", active === aiTab); panel.replaceChildren(renderer()); };
+    documentsTab.onclick = () => activate(documentsTab, renderDocumentSettings); aiTab.onclick = () => activate(aiTab, renderAiSettings);
+    tabs.append(documentsTab, aiTab); section.append(heading, document.createElement("hr"), tabs, panel); activate(documentsTab, renderDocumentSettings); return section;
+}
+function createSettingsTab(text) { const button = document.createElement("button"); button.type = "button"; button.className = "button settings-tab"; button.textContent = text; return button; }
+function renderDocumentSettings() { const wrapper = document.createElement("div"); const heading = document.createElement("h2"); heading.textContent = "Dokumentenverwaltung"; const description = document.createElement("p"); description.textContent = "Importiere oder exportiere deine Bewerbungsdaten."; const buttons = document.createElement("div"); buttons.className = "vertical-orientation button-section"; buttons.append(settingsAction("Daten importieren", importJSON), settingsAction("Daten exportieren", exportJSON)); wrapper.append(heading, description, buttons); return wrapper; }
+function settingsAction(text, handler) { const button = document.createElement("button"); button.type = "button"; button.className = "button settings-button"; button.textContent = text; button.onclick = handler; return button; }
+function renderAiSettings() {
+    const settings = getAiSettings(); const wrapper = document.createElement("div"); const heading = document.createElement("h2"); heading.textContent = "KI Einstellungen"; const description = document.createElement("p"); description.textContent = "Diese Angaben werden bei der Erstellung und Überarbeitung von Anschreiben berücksichtigt."; wrapper.append(heading, description);
+    const addField = (labelText, key, rows, placeholder) => { const label = document.createElement("label"); label.className = "settings-textarea-label"; label.textContent = labelText; const input = document.createElement("textarea"); input.className = "settings-textarea"; input.rows = rows; input.value = settings[key]; input.placeholder = placeholder; input.onchange = () => { settings[key] = input.value; saveAiSettings(settings); }; label.append(input); wrapper.append(label); };
+    addField("Allgemeiner Prompt an die KI", "generalPrompt", 8, "Beschreibe hier, wie die KI arbeiten und formulieren soll …"); addField("Weitere Informationen & Hinweise", "additionalInformation", 6, "Zusätzliche Informationen für deine Anschreiben …");
+    const result = document.createElement("p"); result.className = "settings-ai-result"; result.hidden = true; const button = settingsAction("KI-Verbindung testen", async () => { button.disabled = true; result.hidden = false; result.textContent = "Verbindung wird getestet …"; try { const input = [settings.generalPrompt, settings.additionalInformation].filter(Boolean).join("\n\n"); const response = await testAiConnection(input || "Antworte mit einem kurzen Satz auf Deutsch."); result.textContent = `Verbunden (${response.model}): ${response.output}`; } catch (error) { result.textContent = `Fehler: ${error.message}`; } finally { button.disabled = false; } }); wrapper.append(button, result); return wrapper;
 }
