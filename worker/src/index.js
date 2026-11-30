@@ -289,7 +289,7 @@ function createOpenAiProvider(env, fetcher = fetch) {
                 body: JSON.stringify({
                     model: getOpenAiModel(env),
                     store: false,
-                    max_output_tokens: outputSchema.name === "ai_test_response" ? 120 : 2500,
+                    max_output_tokens: outputSchema.name === "profile_matching" ? 5000 : outputSchema.name === "ai_test_response" ? 120 : 2500,
                     ...(outputSchema.name === "ai_test_response" ? {} : { reasoning: { effort: "none" } }),
                     input: [{ role: "user", content: [{ type: "input_text", text: `${instructions}\n\n${input}` }] }],
                     text: { format: { type: "json_schema", name: outputSchema.name, strict: true, schema: outputSchema.schema } }
@@ -371,16 +371,33 @@ function validateProfileMatchingResponse(matching, profile) {
     return "";
 }
 
+function profileMatchingReferenceCatalog(profile) {
+    const catalog = [];
+    const add = (kind, item) => {
+        if (!item?.id) return;
+        catalog.push({ kind, id: String(item.id), name: String(item.name || item.title || "") });
+    };
+    if (profile?.skills) Object.values(profile.skills).flat().forEach(item => add("skill", item));
+    (profile?.experience || []).forEach(item => add("experience", item));
+    (profile?.education || []).forEach(item => add("education", item));
+    (profile?.projects || []).forEach(item => add("project", item));
+    return catalog;
+}
+
 async function handleProfileMatching(request, env, origin, fetcher = fetch) {
     if (request.method !== "POST") return jsonResponse({ error: "Nur POST wird unterstützt." }, 405, origin);
     if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) return jsonResponse({ error: "Content-Type application/json ist erforderlich." }, 415, origin);
     if (isAiRateLimited(request)) return jsonResponse({ error: "Zu viele KI-Anfragen. Bitte später erneut versuchen." }, 429, origin);
     let payload; try { payload = await request.json(); } catch { return jsonResponse({ error: "Ungültiges JSON." }, 400, origin); }
     if (!payload?.jobAnalysis || !payload?.profile) return jsonResponse({ error: "jobAnalysis und profile sind erforderlich." }, 400, origin);
-    const input = `JobAnalysis:\n${JSON.stringify(payload.jobAnalysis)}\n\nBewerberprofil:\n${JSON.stringify(payload.profile)}`;
+    const references = profileMatchingReferenceCatalog(payload.profile);
+    const input = `JobAnalysis:\n${JSON.stringify(payload.jobAnalysis)}\n\nBewerberprofil:\n${JSON.stringify(payload.profile)}\n\nErlaubte Profilreferenzen (ausschließlich diese IDs verwenden):\n${JSON.stringify(references)}`;
     const provider = createOpenAiProvider(env, fetcher);
     const result = await provider.generate(input, profileMatchingOutputSchema(), "Vergleiche ausschließlich JobAnalysis und Bewerberprofil. Erfinde keine Kenntnisse. Verwende in profileEvidence und projectId ausschließlich die exakten id-Werte aus dem Bewerberprofil, niemals Anzeigenamen oder neue IDs. Setze score immer auf null; ApplyHQ berechnet ihn selbst. Verwende matched nur bei konkreter Profilevidenz, partial bei teilweiser Evidenz, unclear wenn die Information im Profil nicht ausreichend belegt ist, und contradicted ausschließlich bei einer ausdrücklichen negativen Profilangabe. Das bloße Fehlen eines Skills, Soft Skills oder einer Sprache ist niemals contradicted.");
     if (result.error === "missing_key") return jsonResponse({ error: "KI-Service ist serverseitig nicht konfiguriert." }, 503, origin);
+    if (result.error === "provider") return jsonResponse({ error: "Der KI-Anbieter konnte das Matching nicht verarbeiten.", providerStatus: result.status || null }, 502, origin);
+    if (result.error === "rate_limit") return jsonResponse({ error: "Der KI-Service ist momentan ausgelastet. Bitte in einigen Sekunden erneut versuchen." }, 429, origin);
+    if (result.error === "invalid_output") return jsonResponse({ error: "Die KI lieferte eine unvollständige Matching-Antwort." }, 502, origin);
     if (result.error) return jsonResponse({ error: "Das Profil konnte nicht gematcht werden." }, 502, origin);
     let matching; try { matching = JSON.parse(result.answer); } catch { return jsonResponse({ error: "Die KI lieferte kein gültiges Matching." }, 502, origin); }
     const outputError = validateProfileMatchingResponse(matching, payload.profile);
