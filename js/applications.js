@@ -70,6 +70,23 @@ function sortApplications(applicationList, order){
         });
     }
 
+    if (order === "city" || order === "state") {
+        const field = order === "city" ? "city" : "state";
+        return [...applicationList].sort((firstApplication, secondApplication) => {
+            const firstValue = String(firstApplication[field] || "").trim();
+            const secondValue = String(secondApplication[field] || "").trim();
+            if (!firstValue && secondValue) return 1;
+            if (firstValue && !secondValue) return -1;
+            const locationOrder = firstValue.localeCompare(secondValue, "de-DE", { sensitivity: "base" });
+            if (locationOrder !== 0) return locationOrder;
+            return String(firstApplication.company || "").localeCompare(
+                String(secondApplication.company || ""),
+                "de-DE",
+                { sensitivity: "base" }
+            );
+        });
+    }
+
     return [...applicationList].sort((firstApplication, secondApplication) => {
         const firstDate = new Date(firstApplication.date).getTime();
         const secondDate = new Date(secondApplication.date).getTime();

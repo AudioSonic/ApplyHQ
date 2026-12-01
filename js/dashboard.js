@@ -139,7 +139,9 @@ function createSearchControls(config) {
             ["newest", "Neueste zuerst"],
             ["oldest", "Älteste zuerst"],
             ["alphabetical", "Alphabetisch"],
-            ["matching", "Matching (höchstes zuerst)"]
+            ["matching", "Matching (höchstes zuerst)"],
+            ["city", "Stadt (A–Z)"],
+            ["state", "Bundesland (A–Z)"]
         ]),
         createSelectControl(config.isSearchProfile ? "searchProfile-filter" : "application-filter", "Filter:", config.isSearchProfile ? [
             ["all", "Alle Suchprofile"],
