@@ -44,6 +44,16 @@ function deleteApplication(id){
 }
 
 function sortApplications(applicationList, order){
+    if (order === "matching") {
+        return [...applicationList].sort((firstApplication, secondApplication) => {
+            const firstScore = Number(firstApplication.jobMatching?.score);
+            const secondScore = Number(secondApplication.jobMatching?.score);
+            const normalizedFirstScore = Number.isFinite(firstScore) ? firstScore : -Infinity;
+            const normalizedSecondScore = Number.isFinite(secondScore) ? secondScore : -Infinity;
+            return normalizedSecondScore - normalizedFirstScore;
+        });
+    }
+
     if (order === "alphabetical") {
         return [...applicationList].sort((firstApplication, secondApplication) => {
             const companyOrder = String(firstApplication.company || "").localeCompare(

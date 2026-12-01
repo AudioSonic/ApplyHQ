@@ -145,11 +145,10 @@ function createApplicationCard(application) {
     favoriteButton.setAttribute("aria-pressed", String(application.favorite === true));
     favoriteButton.addEventListener("click", event => {
         event.stopPropagation();
-        application.favorite = !application.favorite;
-        favoriteButton.textContent = application.favorite ? "★" : "☆";
-        favoriteButton.setAttribute("aria-pressed", String(application.favorite));
-        favoriteButton.setAttribute("aria-label", application.favorite ? `Favorit für ${application.position} entfernen` : `${application.position} als Favorit speichern`);
+        const currentApplication = applications.find(item => String(item.id) === String(application.id)) || application;
+        currentApplication.favorite = !currentApplication.favorite;
         saveApplications();
+        renderApplications();
     });
 
     deleteButton.type = "button";
