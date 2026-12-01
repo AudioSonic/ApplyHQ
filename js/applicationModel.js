@@ -21,7 +21,6 @@ function normalizeContact(application = {}) {
         salutation: clean(contact.salutation) || clean(application.salutation),
         firstName: clean(contact.firstName),
         lastName: clean(contact.lastName) || (!clean(contact.firstName) ? legacyName : ""),
-        position: clean(contact.position)
     };
 }
 

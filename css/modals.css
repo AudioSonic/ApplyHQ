@@ -75,6 +75,15 @@
     width: 34px;
 }
 
+.application-apply-button {
+    margin-left: auto;
+    margin-right: 20px;
+    border-radius: 8px;
+    height: 35px;
+    width: 110px;
+    white-space: nowrap;
+}
+
 .close-modal-button:hover,
 .close-modal-button:focus-visible {
     border-color: var(--color-primary);

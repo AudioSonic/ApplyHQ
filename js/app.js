@@ -103,8 +103,7 @@ function getApplicationFormData(applicationForm) {
         contactName: getFormValue(applicationForm, "#application-contact-name"),
         contact: {
             salutation: getFormValue(applicationForm, "#application-salutation"),
-            lastName: getFormValue(applicationForm, "#application-contact-name"),
-            position: getFormValue(applicationForm, "#application-contact-position")
+            lastName: getFormValue(applicationForm, "#application-contact-name")
         },
         companyAddress: {
             street: getFormValue(applicationForm, "#application-company-address-street"),

@@ -21,8 +21,8 @@ test("migriert description verlustfrei nach jobPosting.rawText", () => {
 
 test("strukturiert Kontakt und Unternehmensanschrift", () => {
     const context = loadModel();
-    const application = context.migrateApplication({ id: 1, company: "Test GmbH", position: "Entwickler", status: "open", contact: { salutation: "Frau", lastName: "Muster", position: "Recruiting" }, companyAddress: { street: "Hauptstraße", houseNumber: "1", postalCode: "01067", city: "Dresden", country: "Deutschland" } });
-    assert.equal(application.contact.position, "Recruiting");
+    const application = context.migrateApplication({ id: 1, company: "Test GmbH", position: "Entwickler", status: "open", contact: { salutation: "Frau", lastName: "Muster" }, companyAddress: { street: "Hauptstraße", houseNumber: "1", postalCode: "01067", city: "Dresden", country: "Deutschland" } });
+    assert.equal(Object.hasOwn(application.contact, "position"), false);
     assert.equal(application.companyAddress.postalCode, "01067");
     assert.equal(context.validateApplication(application).length, 0);
 });

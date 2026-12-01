@@ -41,8 +41,6 @@ function createApplicationModal(application = null){
     const contactNameColumn = document.createElement("div");
     const contactNameLabel = createLabel("application-contact-name", "Name");
     const contactNameInput = createInput("application-contact-name", "text", "z. B. Max Mustermann");
-    const contactPositionLabel = createLabel("application-contact-position", "Position der Ansprechperson");
-    const contactPositionInput = createInput("application-contact-position", "text", "z. B. Recruiting");
     const addressRow = document.createElement("div");
     const addressMetaRow = document.createElement("div");
     const addressStreetColumn = document.createElement("div");
@@ -186,8 +184,6 @@ function createApplicationModal(application = null){
         infoRow,
         detailsRow,
         contactRow,
-        contactPositionLabel,
-        contactPositionInput,
         addressRow,
         descriptionLabel,
         descriptionTextarea,
@@ -209,7 +205,6 @@ function createApplicationModal(application = null){
         tagSelect.value = application.tag || "junior";
         salutationSelect.value = application.salutation || "-";
         contactNameInput.value = typeof application.contactName === "string" ? application.contactName : [application.contact?.firstName, application.contact?.lastName].filter(Boolean).join(" ");
-        contactPositionInput.value = application.contact?.position || "";
         const address = application.companyAddress || {};
         addressStreetInput.value = [address.street, address.houseNumber].filter(Boolean).join(" ");
         addressPostalCodeInput.value = address.postalCode || "";
@@ -224,6 +219,7 @@ function createApplicationModal(application = null){
 
 function openApplicationDetailsModal(application){
     const modal = createModal("h1");
+    const applyButton = document.createElement("button");
     const content = document.createElement("div");
     const company = document.createElement("h2");
     const date = document.createElement("p");
@@ -234,6 +230,17 @@ function openApplicationDetailsModal(application){
     const metadata = document.createElement("div");
     const detailsLabel = document.createElement("h3");
     const details = document.createElement("div");
+
+    applyButton.type = "button";
+    applyButton.className = "button button-primary application-apply-button";
+    applyButton.textContent = "Beworben";
+    applyButton.disabled = application.status === "applied";
+    applyButton.addEventListener("click", () => {
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        updateApplication(application, { status: "applied", date: today });
+        closeModal(modal.container);
+    });
 
     modal.container.classList.add("application-details-modal-container");
     content.classList.add("application-details-modal");
@@ -260,6 +267,7 @@ function openApplicationDetailsModal(application){
     details.textContent = application.details || "Keine weiteren Details hinterlegt.";
 
     content.append(company, date, contactLabel, contact, metadata, descriptionLabel, description, detailsLabel, details);
+    modal.container.querySelector(".modal-header").insertBefore(applyButton, modal.container.querySelector(".close-modal-button"));
     modal.content.append(content);
 }
 
