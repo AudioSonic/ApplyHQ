@@ -26,6 +26,12 @@ function normalizeContact(application = {}) {
 }
 
 function normalizeCompanyAddress(address = {}) {
+    if (typeof address === "string") {
+        const parts = address.split(";").map(part => part.trim()).filter(Boolean);
+        if (parts.length >= 4) address = { street: [parts[0], parts[1]].join(" "), postalCode: parts[2], city: parts[3] };
+        else if (parts.length >= 3) address = { street: parts[0], postalCode: parts[1], city: parts[2] };
+        else address = { street: address.trim() };
+    }
     return { street: address.street || "", houseNumber: address.houseNumber || "", postalCode: address.postalCode || "", city: address.city || "", country: address.country || "" };
 }
 

@@ -43,8 +43,17 @@ function createApplicationModal(application = null){
     const contactNameInput = createInput("application-contact-name", "text", "z. B. Max Mustermann");
     const contactPositionLabel = createLabel("application-contact-position", "Position der Ansprechperson");
     const contactPositionInput = createInput("application-contact-position", "text", "z. B. Recruiting");
-    const addressLabel = createLabel("application-company-address", "Unternehmensanschrift (Straße; Hausnummer; PLZ; Ort; Land)");
-    const addressInput = createInput("application-company-address", "text", "z. B. Musterstraße; 1; 01067; Dresden; Deutschland");
+    const addressRow = document.createElement("div");
+    const addressMetaRow = document.createElement("div");
+    const addressStreetColumn = document.createElement("div");
+    const addressPostalCodeColumn = document.createElement("div");
+    const addressCityColumn = document.createElement("div");
+    const addressStreetLabel = createLabel("application-company-address-street", "Straße und Hausnummer");
+    const addressStreetInput = createInput("application-company-address-street", "text", "z. B. Musterstraße 1");
+    const addressPostalCodeLabel = createLabel("application-company-address-postal-code", "PLZ");
+    const addressPostalCodeInput = createInput("application-company-address-postal-code", "text", "z. B. 01067");
+    const addressCityLabel = createLabel("application-company-address-city", "Ort");
+    const addressCityInput = createInput("application-company-address-city", "text", "z. B. Dresden");
     const descriptionLabel = createLabel("application-description", "Stellenbeschreibung");
     const descriptionTextarea = document.createElement("textarea");
     const applicationDetailsLabel = createLabel("application-details", "Details");
@@ -69,6 +78,8 @@ function createApplicationModal(application = null){
     positionInput.required = true;
 
     locationRow.classList.add("horizontal-orientation");
+    addressRow.classList.add("company-address-fields");
+    addressMetaRow.classList.add("company-address-meta");
     cityColumn.classList.add("vertical-orientation");
     stateColumn.classList.add("vertical-orientation");
     urlColumn.classList.add("vertical-orientation");
@@ -156,6 +167,14 @@ function createApplicationModal(application = null){
     salutationColumn.append(salutationLabel, salutationSelect);
     contactNameColumn.append(contactNameLabel, contactNameInput);
     contactRow.append(salutationColumn, contactNameColumn);
+    addressStreetColumn.classList.add("vertical-orientation");
+    addressPostalCodeColumn.classList.add("vertical-orientation");
+    addressCityColumn.classList.add("vertical-orientation");
+    addressStreetColumn.append(addressStreetLabel, addressStreetInput);
+    addressPostalCodeColumn.append(addressPostalCodeLabel, addressPostalCodeInput);
+    addressCityColumn.append(addressCityLabel, addressCityInput);
+    addressMetaRow.append(addressPostalCodeColumn, addressCityColumn);
+    addressRow.append(addressStreetColumn, addressMetaRow);
 
     submitButton.append(submitIcon, submitText);
     form.append(
@@ -169,8 +188,7 @@ function createApplicationModal(application = null){
         contactRow,
         contactPositionLabel,
         contactPositionInput,
-        addressLabel,
-        addressInput,
+        addressRow,
         descriptionLabel,
         descriptionTextarea,
         applicationDetailsLabel,
@@ -193,7 +211,9 @@ function createApplicationModal(application = null){
         contactNameInput.value = typeof application.contactName === "string" ? application.contactName : [application.contact?.firstName, application.contact?.lastName].filter(Boolean).join(" ");
         contactPositionInput.value = application.contact?.position || "";
         const address = application.companyAddress || {};
-        addressInput.value = [address.street, address.houseNumber, address.postalCode, address.city, address.country].join("; ").replace(/^(; )+|(; )+$/g, "");
+        addressStreetInput.value = [address.street, address.houseNumber].filter(Boolean).join(" ");
+        addressPostalCodeInput.value = address.postalCode || "";
+        addressCityInput.value = address.city || "";
         descriptionTextarea.value = application.jobPosting?.rawText || application.description || "";
         applicationDetailsTextarea.value = application.details || "";
         notesTextarea.value = application.notes || "";

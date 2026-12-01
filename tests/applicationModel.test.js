@@ -27,6 +27,15 @@ test("strukturiert Kontakt und Unternehmensanschrift", () => {
     assert.equal(context.validateApplication(application).length, 0);
 });
 
+test("erkennt eine Unternehmensanschrift ohne Trennung zwischen Straße und Hausnummer", () => {
+    const context = loadModel();
+    const application = context.migrateApplication({ id: 2, company: "Test GmbH", position: "Entwickler", companyAddress: "Hauptstraße 1; 01067; Dresden" });
+    assert.equal(application.companyAddress.street, "Hauptstraße 1");
+    assert.equal(application.companyAddress.postalCode, "01067");
+    assert.equal(application.companyAddress.city, "Dresden");
+    assert.equal(application.companyAddress.country, "");
+});
+
 test("bereinigt Objektwerte im Ansprechpartnerfeld ohne gültige Namen zu verändern", () => {
     const context = loadModel();
     const empty = context.migrateApplication({ id: 1, company: "Test", position: "Entwickler", contact: { lastName: { value: "fehler" } }, contactName: { value: "fehler" } });

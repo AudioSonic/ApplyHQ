@@ -106,7 +106,13 @@ function getApplicationFormData(applicationForm) {
             lastName: getFormValue(applicationForm, "#application-contact-name"),
             position: getFormValue(applicationForm, "#application-contact-position")
         },
-        companyAddress: parseCompanyAddress(getFormValue(applicationForm, "#application-company-address")),
+        companyAddress: {
+            street: getFormValue(applicationForm, "#application-company-address-street"),
+            houseNumber: "",
+            postalCode: getFormValue(applicationForm, "#application-company-address-postal-code"),
+            city: getFormValue(applicationForm, "#application-company-address-city"),
+            country: ""
+        },
         description: getFormValue(applicationForm, "#application-description"),
         details: getFormValue(applicationForm, "#application-details"),
         notes: getFormValue(applicationForm, "#application-notes")
@@ -114,8 +120,11 @@ function getApplicationFormData(applicationForm) {
 }
 
 function parseCompanyAddress(value) {
-    const [street = "", houseNumber = "", postalCode = "", city = "", country = ""] = String(value || "").split(";").map(part => part.trim());
-    return { street, houseNumber, postalCode, city, country };
+    const parts = String(value || "").split(";").map(part => part.trim()).filter(Boolean);
+    if (parts.length >= 4) {
+        return { street: [parts[0], parts[1]].filter(Boolean).join(" "), houseNumber: "", postalCode: parts[2], city: parts[3], country: "" };
+    }
+    return { street: parts[0] || "", houseNumber: "", postalCode: parts[1] || "", city: parts[2] || "", country: "" };
 }
 
 function getFormValue(applicationForm, selector) {

@@ -61,6 +61,18 @@ main {
     min-width: 0;
 }
 
+.company-address-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.company-address-meta {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
 #sort-and-filter {
     align-items: stretch;
     display: flex;
@@ -120,6 +132,7 @@ main {
         flex-direction: row;
         gap: 24px;
     }
+
 }
 
 @media (min-width: 901px) {
