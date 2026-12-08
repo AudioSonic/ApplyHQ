@@ -143,7 +143,7 @@ function createSearchControls(config) {
             ["city", "Stadt (A–Z)"],
             ["state", "Bundesland (A–Z)"]
         ]),
-        createSelectControl(config.isSearchProfile ? "searchProfile-filter" : "application-filter", "Filter:", config.isSearchProfile ? [
+        createFilterControl(config.isSearchProfile ? "searchProfile-filter" : "application-filter", "Filter:", config.isSearchProfile ? [
             ["all", "Alle Suchprofile"],
             ["active", "Aktiv"],
             ["inactive", "Inaktiv"]
@@ -181,6 +181,24 @@ function createSelectControl(id, labelText, options) {
     label.append(text, select);
 
     return label;
+}
+
+function createFilterControl(id, labelText, options) {
+    const fieldset = createDashboardElement("fieldset", "filter-control");
+    const legend = createDashboardElement("legend");
+    legend.textContent = labelText;
+    fieldset.id = id;
+    options.forEach(([value, optionText]) => {
+        const label = createDashboardElement("label");
+        const checkbox = createDashboardElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = value;
+        checkbox.name = id;
+        checkbox.checked = value === "all";
+        label.append(checkbox, document.createTextNode(optionText));
+        fieldset.append(label);
+    });
+    return fieldset;
 }
 
 function createListContainer(config) {

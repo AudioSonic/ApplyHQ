@@ -64,10 +64,12 @@ function getVisibleApplications() {
         const company = (application.company || "").toLowerCase();
         const position = (application.position || "").toLowerCase();
         const matchesSearch = !searchValue || company.includes(searchValue) || position.includes(searchValue);
-        const matchesFilter = uiState.filter === "all"
-            || (uiState.filter === "favorites" && application.favorite === true)
-            || (uiState.filter === "new" && !application.date)
-            || (!["all", "favorites", "new"].includes(uiState.filter) && application.status === uiState.filter);
+        const filters = uiState.filter || ["all"];
+        const matchesFilter = filters.includes("all") || filters.every(filter =>
+            (filter === "favorites" && application.favorite === true)
+            || (filter === "new" && !application.date)
+            || (!["all", "favorites", "new"].includes(filter) && application.status === filter)
+        );
 
         return matchesSearch && matchesFilter;
     });

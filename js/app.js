@@ -4,7 +4,7 @@ let applicationButton = null;
 
 const uiState = {
     search: "",
-    filter: "all",
+    filter: ["all"],
     sort: "newest"
 };
 
@@ -70,7 +70,7 @@ function bindApplicationControls() {
     }
 
     if(applicationFilter){
-        applicationFilter.value = uiState.filter;
+        setSelectedFilters(applicationFilter, uiState.filter);
         applicationFilter.addEventListener("change", handleFilterChange);
     }
 }
@@ -166,9 +166,26 @@ function handleSortChange() {
     renderApplications();
 }
 
-function handleFilterChange() {
-    uiState.filter = applicationFilter.value;
+function handleFilterChange(event) {
+    uiState.filter = normalizeFilterSelection(applicationFilter, event.target);
     renderApplications();
+}
+
+function getSelectedFilters(control) {
+    return [...control.querySelectorAll("input[type=checkbox]:checked")].map(input => input.value);
+}
+
+function setSelectedFilters(control, values) {
+    const selected = new Set(values);
+    control.querySelectorAll("input[type=checkbox]").forEach(input => { input.checked = selected.has(input.value); });
+}
+
+function normalizeFilterSelection(control, changedInput) {
+    if (changedInput?.value === "all" && changedInput.checked) { setSelectedFilters(control, ["all"]); return ["all"]; }
+    if (changedInput?.value !== "all" && changedInput?.checked) control.querySelector('input[value="all"]').checked = false;
+    const selected = getSelectedFilters(control);
+    if (selected.includes("all") || !selected.length) { setSelectedFilters(control, ["all"]); return ["all"]; }
+    return selected;
 }
 
 function openApplicationModal(application = null) {

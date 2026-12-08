@@ -20,7 +20,10 @@ function bindSearchControls() {
         searchProfileSearchBar.addEventListener("input", processSearchProfileInput);
     }
     if(searchProfileFilter){
-        searchProfileFilter.addEventListener("change", () => renderSearchProfiles());
+        searchProfileFilter.addEventListener("change", event => {
+            normalizeFilterSelection(searchProfileFilter, event.target);
+            renderSearchProfiles();
+        });
     }
     if(searchProfileSort){
         searchProfileSort.addEventListener("change", () => renderSearchProfiles());

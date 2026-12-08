@@ -253,6 +253,35 @@
     text-align: right;
 }
 
+.filter-control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .8rem;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.filter-control legend {
+    margin-right: .25rem;
+    color: var(--color-text-muted);
+    font-size: .9rem;
+}
+
+.filter-control label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--color-text);
+    font-size: .9rem;
+    cursor: pointer;
+}
+
+.filter-control input[type="checkbox"] {
+    accent-color: var(--color-primary);
+}
+
 .status-badge {
     border-radius: 999px;
     display: inline-flex;
