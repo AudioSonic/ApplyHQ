@@ -154,6 +154,7 @@ function createSearchControls(config) {
             ["open", "Offen"],
             ["applied", "Beworben"],
             ["interview", "Interview"],
+            ["follow-up", "Nachfassen (10+ Tage)"],
             ["rejected", "Absage"],
             ["accepted", "Zusage"]
         ])

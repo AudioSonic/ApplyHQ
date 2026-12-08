@@ -59,6 +59,9 @@ function renderApplications() {
 
 function getVisibleApplications() {
     const searchValue = uiState.search.trim().toLowerCase();
+    const followUpDate = new Date();
+    followUpDate.setHours(0, 0, 0, 0);
+    followUpDate.setDate(followUpDate.getDate() - 10);
 
     const filteredApplications = applications.filter(application => {
         const company = (application.company || "").toLowerCase();
@@ -68,7 +71,8 @@ function getVisibleApplications() {
         const matchesFilter = filters.includes("all") || filters.every(filter =>
             (filter === "favorites" && application.favorite === true)
             || (filter === "new" && !application.date)
-            || (!["all", "favorites", "new"].includes(filter) && application.status === filter)
+            || (filter === "follow-up" && ["applied", "interview"].includes(application.status) && application.date && new Date(`${application.date}T00:00:00`) <= followUpDate)
+            || (!["all", "favorites", "new", "follow-up"].includes(filter) && application.status === filter)
         );
 
         return matchesSearch && matchesFilter;
