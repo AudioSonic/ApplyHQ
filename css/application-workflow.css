@@ -14,6 +14,8 @@
 .cover-letter-edit-label { display: grid; gap: .35rem; margin-top: .65rem; font-weight: 600; color: #344054; }
 .cover-letter-edit-field { width: 100%; min-height: 4.5rem; box-sizing: border-box; resize: vertical; padding: .75rem; border: 1px solid var(--color-border); border-radius: .5rem; font: inherit; line-height: 1.5; color: #101828; background: #fff; }
 .cover-letter-edit-field:read-only { background: #f5f6f8; color: #667085; }
+.cover-letter-paragraph-remove { justify-self: end; margin-top: -.15rem; color: #b42318; background: #fff; }
+.cover-letter-paragraph-add { justify-self: end; margin-top: .75rem; }
 .workflow-main { min-width: 0; }
 .workflow-sidebar { display: grid; grid-template-columns: 1fr; gap: .35rem; width: min(100%, 18rem); margin-left: auto; margin-bottom: 1.2rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: .75rem; background: #fff; box-shadow: 0 4px 14px rgba(15, 27, 48, .06); }
 .workflow-sidebar label { color: #667085; font-size: .82rem; font-weight: 600; }
